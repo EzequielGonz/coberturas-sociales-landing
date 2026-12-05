@@ -1,3 +1,5 @@
+import { mensajeConOrigen } from '@/lib/atribucion';
+
 /* ============================================================================
  * DATOS DEL NEGOCIO — ÚNICO LUGAR PARA COMPLETAR
  * Home, artículos, header, footer, botones y datos para Google leen de acá.
@@ -42,8 +44,16 @@ export const INDEXNOW_KEY = 'ef7f42934dfc998c957427d80fe1036c';
 
 /* ======================= Derivados — no hace falta editar ======================= */
 
+/**
+ * Frase con la que el CRM reconoce que la consulta vino de esta web (Ajustes del
+ * rubro › identificadores de origen). Se suma sola a todos los mensajes de
+ * WhatsApp. Si se cambia acá, hay que cambiarla también en el panel.
+ */
+export const FRASE_ORIGEN_WEB = 'vengo de la web de Compara Tu Obra Social';
+
+/** Siempre lleva la frase de origen; la red de llegada se suma al hacer clic (components/medicion.tsx). */
 export function whatsappUrl(message: string = WHATSAPP_DEFAULT_MESSAGE): string {
-  return WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}` : '';
+  return WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensajeConOrigen(message, FRASE_ORIGEN_WEB))}` : '';
 }
 
 export const PHONE_URL = PHONE_E164 ? `tel:${PHONE_E164}` : PHONE ? `tel:${PHONE.replace(/[^\d+]/g, '')}` : '';

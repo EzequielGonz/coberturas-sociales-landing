@@ -1,6 +1,7 @@
 import {
 	data,
 	isRouteErrorResponse,
+	useRouteLoaderData,
 	Links,
 	Meta,
 	Outlet,
@@ -19,7 +20,9 @@ import pulidoStylesheet from '@/styles/pulido.css?url';
 // Rediseño premium del 09/11: pino, lima y niebla. Va último para prevalecer.
 import premiumStylesheet from '@/styles/premium.css?url';
 import { publicOrigin } from '@/lib/site-origin.server';
-import { VERIFICATION } from '@/constants/brand';
+import { SIN_ANALITICA, configAnalitica } from '@/lib/analitica';
+import { AnaliticaHead, MedicionCliente } from '@/components/medicion';
+import { VERIFICATION, whatsappUrl } from '@/constants/brand';
 import { HorizonsPreviewScripts } from './horizons-preview-scripts';
 import { useEffect } from 'react';
 import { SiteHeader } from '@/components/site-header';
@@ -62,9 +65,16 @@ export const links: Route.LinksFunction = () => [
  */
 export function loader({ request }: Route.LoaderArgs) {
 	const origin = publicOrigin(request);
+	// Analítica y verificaciones: solo lo que esté cargado en las variables de
+	// entorno (NEXT_PUBLIC_*, ver lib/analitica.ts); el archivo de datos queda de respaldo.
+	const analitica = configAnalitica({
+		NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: VERIFICATION.google,
+		NEXT_PUBLIC_BING_SITE_VERIFICATION: VERIFICATION.bing,
+		...Object.fromEntries(Object.entries(process.env).filter(([, valor]) => valor)),
+	});
 
 	return data(
-		{ origin },
+		{ origin, analitica },
 		{ headers: { Link: `<${origin}/sitemap.xml>; rel="sitemap"; type="application/xml"` } },
 	);
 }
@@ -78,15 +88,15 @@ export function headers({ loaderHeaders }: Route.HeadersArgs) {
 }
 
 export function Layout({ children }: { children: React.ReactNode }) {
+	const analitica = useRouteLoaderData<typeof loader>('root')?.analitica ?? SIN_ANALITICA;
 	return (
 		<html lang="es-AR">
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
-				{VERIFICATION.google && <meta name="google-site-verification" content={VERIFICATION.google} />}
-				{VERIFICATION.bing && <meta name="msvalidate.01" content={VERIFICATION.bing} />}
 				<Meta />
 				<Links />
+				<AnaliticaHead config={analitica} />
 				<HorizonsPreviewScripts />
 			</head>
 			<body>
@@ -99,29 +109,35 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-	return <><RevealObserver /><SiteHeader /><main><Outlet /></main><SiteFooter /><WhatsAppAction className="floating-whatsapp" label="Consultar por WhatsApp" /></>;
+	return <><RevealObserver /><SiteHeader /><main><Outlet /></main><SiteFooter /><WhatsAppAction className="floating-whatsapp" label="Consultar por WhatsApp" /><MedicionCliente /></>;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-	let message = 'Oops!';
-	let details = 'An unexpected error occurred.';
+	let message = 'Algo salió mal';
+	let details = 'No pudimos mostrar esta página. Probá de nuevo en un rato o escribinos por WhatsApp.';
 	let stack: string | undefined;
 
 	if (isRouteErrorResponse(error)) {
-		message = error.status === 404 ? '404' : 'Error';
+		message = error.status === 404 ? 'No encontramos esta página' : 'Algo salió mal';
 		details =
 			error.status === 404
-				? 'The requested page could not be found.'
+				? 'Puede que el enlace esté mal o que la página se haya movido. Desde el inicio llegás a todo.'
 				: error.statusText || details;
 	} else if (import.meta.env.DEV && error && error instanceof Error) {
 		details = error.message;
 		stack = error.stack;
 	}
 
+	// Página de error con salida: volver al inicio o consultar por WhatsApp.
+	const enlace = { fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: '4px' } as const;
 	return (
-		<main>
+		<main style={{ maxWidth: '40rem', margin: '0 auto', padding: '8rem 1.5rem 4rem' }}>
 			<h1>{message}</h1>
 			<p>{details}</p>
+			<p style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', marginTop: '1.5rem' }}>
+				<a style={enlace} href="/">Ir al inicio</a>
+				<a style={enlace} href={whatsappUrl()} target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+			</p>
 			{stack ? (
 				<pre>
 					<code>{stack}</code>

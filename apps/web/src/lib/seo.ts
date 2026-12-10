@@ -12,6 +12,7 @@
  * because SEO audits score the card tags on their own.
  */
 import type { MetaDescriptor } from 'react-router';
+import { FIRM_NAME } from '@/constants/brand';
 
 type RouteMatchLike = { id: string; loaderData: unknown } | undefined;
 
@@ -69,6 +70,8 @@ export function seo({ matches, location }: SeoArgs, input: SeoInput): MetaDescri
 		{ property: 'og:title', content: input.title },
 		{ property: 'og:description', content: input.description },
 		{ property: 'og:type', content: input.type ?? 'website' },
+		{ property: 'og:site_name', content: FIRM_NAME },
+		{ property: 'og:locale', content: 'es_AR' },
 		{ name: 'twitter:card', content: imageUrl ? 'summary_large_image' : 'summary' },
 		{ name: 'twitter:title', content: input.title },
 		{ name: 'twitter:description', content: input.description },
@@ -76,15 +79,26 @@ export function seo({ matches, location }: SeoArgs, input: SeoInput): MetaDescri
 
 	if (origin) {
 		tags.push({ tagName: 'link', rel: 'canonical', href: canonical }, { property: 'og:url', content: canonical });
+
+		// El sitio está escrito para la Argentina: se lo declara a los buscadores (SEO 10/12).
+		if (!input.noindex) {
+			tags.push(
+				{ tagName: 'link', rel: 'alternate', hrefLang: 'es-AR', href: canonical },
+				{ tagName: 'link', rel: 'alternate', hrefLang: 'x-default', href: canonical },
+			);
+		}
 	}
 
 	if (imageUrl) {
 		tags.push({ property: 'og:image', content: imageUrl }, { name: 'twitter:image', content: imageUrl });
 	}
 
-	if (input.noindex) {
-		tags.push({ name: 'robots', content: 'noindex' });
-	}
+	tags.push({
+		name: 'robots',
+		content: input.noindex
+			? 'noindex'
+			: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+	});
 
 	for (const block of [input.jsonLd ?? []].flat()) {
 		tags.push({ 'script:ld+json': block });

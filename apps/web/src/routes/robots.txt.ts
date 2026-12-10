@@ -41,19 +41,11 @@ const AI_ANSWER_AGENTS = [
 ];
 
 /**
- * Tokens whose meaning is permission to train generative models on the content.
- * `Google-Extended` and `Applebot-Extended` are not crawlers and never fetch
- * anything — they read robots.txt as a usage licence, so `Disallow: /` is the
- * only way to express `ai-train=no` to them. The rest are the crawlers that
- * collect training corpora. Most have an answer-engine counterpart above that
- * keeps the site citable in exchange; `Bytespider` is last because ByteDance
- * runs no answer engine to trade the access for.
- *
- * Blocking `Google-Extended` also gives up grounding in the Gemini app. Google
- * Search, and the AI Overviews built from its index, are unaffected, and
- * `Applebot-Extended` works the same way for Siri and Spotlight. `Googlebot`
- * and `Applebot` themselves keep their access through the wildcard group, which
- * is why neither is named above.
+ * Rastreadores que arman los índices y los modelos de los asistentes de IA
+ * (ChatGPT, Claude, Gemini, Apple Intelligence, Meta AI, Alexa, Common Crawl).
+ * Orden del dueño (10/12): que las respuestas de IA puedan leer y citar el sitio,
+ * así que quedan permitidos. Permitir `Google-Extended` suma el sitio al grounding
+ * de Gemini; Google Search y AI Overviews ya lo leían por `Googlebot`.
  */
 const AI_TRAINING_AGENTS = [
 	'GPTBot',
@@ -62,16 +54,32 @@ const AI_TRAINING_AGENTS = [
 	'Applebot-Extended',
 	'meta-externalagent',
 	'Amazonbot',
-	'Bytespider',
+	'CCBot',
+];
+
+/**
+ * `Bytespider` (ByteDance) junta datos en masa, no tiene un buscador ni un
+ * asistente que se use en la Argentina y no siempre respeta este archivo:
+ * sigue bloqueado.
+ */
+const BLOCKED_AGENTS = ['Bytespider'];
+
+/** Rutas internas que no son contenido (formularios y salud del servidor). */
+const PRIVATE_PATHS = ['/api/'];
+
+const allowGroup = (agent: string) => [
+	`User-agent: ${agent}`,
+	'Allow: /',
+	...PRIVATE_PATHS.map(path => `Disallow: ${path}`),
+	'',
 ];
 
 function publishedRules(origin: string): string[] {
 	return [
-		'User-agent: *',
-		'Allow: /',
-		'',
-		...AI_ANSWER_AGENTS.flatMap(agent => [`User-agent: ${agent}`, 'Allow: /', '']),
-		...AI_TRAINING_AGENTS.flatMap(agent => [`User-agent: ${agent}`, 'Disallow: /', '']),
+		...allowGroup('*'),
+		...AI_ANSWER_AGENTS.flatMap(allowGroup),
+		...AI_TRAINING_AGENTS.flatMap(allowGroup),
+		...BLOCKED_AGENTS.flatMap(agent => [`User-agent: ${agent}`, 'Disallow: /', '']),
 		`Sitemap: ${origin}/sitemap.xml`,
 	];
 }

@@ -1,12 +1,20 @@
 /** Datos estructurados (JSON-LD): no se ven, le explican a Google qué es el sitio y cada página. */
-import { ADDRESS, EMAIL, FIRM_NAME, LOGO_ABSOLUTE_URL, PHONE, SOCIAL_LINKS } from '@/constants/brand';
+import { ADDRESS, EMAIL, FIRM_NAME, LOGO_ABSOLUTE_URL, PHONE, PHONE_E164, SOCIAL_LINKS } from '@/constants/brand';
 
 const CONTEXT = 'https://schema.org';
 export const firmId = (origin: string) => `${origin}/#asesor`;
 
 const AMBA = [
   { '@type': 'City', name: 'Ciudad Autónoma de Buenos Aires' },
+  { '@type': 'AdministrativeArea', name: 'Gran Buenos Aires' },
   ...['Vicente López', 'San Isidro', 'San Fernando', 'Tigre', 'Pilar', 'Escobar', 'Morón', 'Ituzaingó', 'Hurlingham', 'Tres de Febrero', 'San Martín', 'La Matanza', 'Lomas de Zamora', 'Almirante Brown', 'Esteban Echeverría', 'Lanús', 'Avellaneda', 'Quilmes'].map(name => ({ '@type': 'AdministrativeArea', name: `Partido de ${name}` })),
+];
+
+/** Servicios con página propia en el sitio (no se suma nada que el sitio no muestre). */
+const SERVICIOS = [
+  { name: 'Comparación de prepagas en CABA y GBA', path: '/prepagas' },
+  { name: 'Asesoramiento para elegir o cambiar de obra social', path: '/obras-sociales' },
+  { name: 'Derivación de aportes a prepaga', path: '/obras-sociales/derivacion-de-aportes-a-prepaga' },
 ];
 
 export function businessSchema(origin: string) {
@@ -20,13 +28,30 @@ export function businessSchema(origin: string) {
     url: `${origin}/`,
     logo: LOGO_ABSOLUTE_URL,
     image: LOGO_ABSOLUTE_URL,
-    telephone: PHONE || undefined,
+    telephone: PHONE_E164 || PHONE || undefined,
     email: EMAIL || undefined,
+    knowsLanguage: 'es-AR',
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer service',
+      telephone: PHONE_E164 || PHONE || undefined,
+      email: EMAIL || undefined,
+      availableLanguage: 'es-AR',
+      areaServed: 'AR',
+    },
     address: hasAddress
       ? { '@type': 'PostalAddress', streetAddress: ADDRESS.street, addressLocality: ADDRESS.locality, addressRegion: ADDRESS.region, postalCode: ADDRESS.postalCode || undefined, addressCountry: ADDRESS.country }
       : undefined,
     areaServed: AMBA,
-    knowsAbout: ['Prepagas', 'Obras sociales', 'Derivación de aportes', 'Cambio de obra social', 'Planes de salud familiares'],
+    knowsAbout: ['Prepagas', 'Obras sociales', 'Comparar prepagas', 'Derivación de aportes', 'Cambio de obra social', 'Planes de salud familiares'],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: `Servicios de ${FIRM_NAME}`,
+      itemListElement: SERVICIOS.map(servicio => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: servicio.name, url: `${origin}${servicio.path}`, areaServed: AMBA, provider: { '@id': firmId(origin) } },
+      })),
+    },
     sameAs: SOCIAL_LINKS.length ? SOCIAL_LINKS.map(link => link.url) : undefined,
   };
 }

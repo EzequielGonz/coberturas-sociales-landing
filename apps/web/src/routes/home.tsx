@@ -10,12 +10,13 @@ import { Proceso } from '@/components/home/proceso';
 import { Movimiento } from '@/components/home/movimiento';
 import { ContactForm } from '@/components/home/contact-form';
 import { Faq } from '@/components/home/faq';
+import { HOME_META } from '@/lib/paginas-meta';
 
 export function meta({ matches, location }: Route.MetaArgs) {
   const origin = siteOriginFrom(matches);
   return seo({ matches, location }, {
-    title: `Prepagas y obras sociales en CABA y GBA | ${FIRM_NAME}`,
-    description: 'Compará prepagas y obras sociales en CABA y el AMBA. Derivá tus aportes, sumá a tu familia y elegí tu plan con asesoramiento personalizado.',
+    title: `${HOME_META.title} | ${FIRM_NAME}`,
+    description: HOME_META.description,
     image: SHARE_IMAGE_URL,
     jsonLd: [businessSchema(origin), websiteSchema(origin)],
   });

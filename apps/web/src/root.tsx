@@ -22,7 +22,7 @@ import premiumStylesheet from '@/styles/premium.css?url';
 import { publicOrigin } from '@/lib/site-origin.server';
 import { SIN_ANALITICA, configAnalitica, esHostDeProduccion } from '@/lib/analitica';
 import { AnaliticaHead, MedicionCliente } from '@/components/medicion';
-import { SITE_URL, VERIFICATION } from '@/constants/brand';
+import { FIRM_NAME, SITE_URL, VERIFICATION, whatsappUrl } from '@/constants/brand';
 import { HorizonsPreviewScripts } from './horizons-preview-scripts';
 import { useEffect } from 'react';
 import { SiteHeader } from '@/components/site-header';
@@ -113,34 +113,40 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-	return <><RevealObserver /><SiteHeader /><main><Outlet /></main><SiteFooter /><WhatsAppAction className="floating-whatsapp" label="Consultar por WhatsApp" /><MedicionCliente /></>;
+	return <><RevealObserver /><SiteHeader /><main><Outlet /></main><SiteFooter /><WhatsAppAction className="floating-whatsapp" label="Consultar por WhatsApp" ubicacion="flotante" /><MedicionCliente /></>;
 }
 
+/**
+ * Páginas de error en español (T-9): título propio, noindex, y salida a la
+ * portada y a WhatsApp. El detalle técnico solo se ve en desarrollo.
+ */
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-	let message = 'Oops!';
-	let details = 'An unexpected error occurred.';
-	let stack: string | undefined;
-
-	if (isRouteErrorResponse(error)) {
-		message = error.status === 404 ? '404' : 'Error';
-		details =
-			error.status === 404
-				? 'The requested page could not be found.'
-				: error.statusText || details;
-	} else if (import.meta.env.DEV && error && error instanceof Error) {
-		details = error.message;
-		stack = error.stack;
-	}
+	const noEncontrada = isRouteErrorResponse(error) && error.status === 404;
+	const titulo = noEncontrada ? 'No encontramos esta página' : 'Algo salió mal';
+	const detalle = noEncontrada
+		? 'Puede que el enlace esté mal escrito o que la página ya no exista.'
+		: 'Tuvimos un problema al mostrar esta página. Probá de nuevo en un rato o escribinos por WhatsApp.';
+	const stack = !isRouteErrorResponse(error) && import.meta.env.DEV && error instanceof Error ? error.stack : undefined;
 
 	return (
-		<main>
-			<h1>{message}</h1>
-			<p>{details}</p>
-			{stack ? (
-				<pre>
-					<code>{stack}</code>
-				</pre>
-			) : null}
+		<main className="doc-page">
+			<title>{`${titulo} | ${FIRM_NAME}`}</title>
+			<meta name="robots" content="noindex" />
+			<section className="doc-hero">
+				<div className="container doc-hero-inner">
+					<h1>{titulo}</h1>
+					<p className="doc-lead">{detalle}</p>
+					<div className="hero-actions">
+						<a className="button button-dark" href="/">Ir al inicio</a>
+						<a className="button button-whatsapp" href={whatsappUrl()} data-ubicacion="pagina-de-error" target="_blank" rel="noopener noreferrer">Escribinos por WhatsApp</a>
+					</div>
+					{stack ? (
+						<pre>
+							<code>{stack}</code>
+						</pre>
+					) : null}
+				</div>
+			</section>
 		</main>
 	);
 }

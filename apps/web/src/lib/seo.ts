@@ -12,6 +12,7 @@
  * because SEO audits score the card tags on their own.
  */
 import type { MetaDescriptor } from 'react-router';
+import { FIRM_NAME } from '@/constants/brand';
 
 type RouteMatchLike = { id: string; loaderData: unknown } | undefined;
 
@@ -69,6 +70,9 @@ export function seo({ matches, location }: SeoArgs, input: SeoInput): MetaDescri
 		{ property: 'og:title', content: input.title },
 		{ property: 'og:description', content: input.description },
 		{ property: 'og:type', content: input.type ?? 'website' },
+		// T-11: idioma y nombre del sitio para las tarjetas de redes y WhatsApp.
+		{ property: 'og:locale', content: 'es_AR' },
+		{ property: 'og:site_name', content: FIRM_NAME },
 		{ name: 'twitter:card', content: imageUrl ? 'summary_large_image' : 'summary' },
 		{ name: 'twitter:title', content: input.title },
 		{ name: 'twitter:description', content: input.description },
@@ -79,7 +83,11 @@ export function seo({ matches, location }: SeoArgs, input: SeoInput): MetaDescri
 	}
 
 	if (imageUrl) {
-		tags.push({ property: 'og:image', content: imageUrl }, { name: 'twitter:image', content: imageUrl });
+		tags.push(
+			{ property: 'og:image', content: imageUrl },
+			{ property: 'og:image:alt', content: input.title },
+			{ name: 'twitter:image', content: imageUrl },
+		);
 	}
 
 	if (input.noindex) {

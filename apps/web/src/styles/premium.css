@@ -337,3 +337,7 @@ html.menu-abierto { overflow: hidden; }
   .credencial, .credencial-vacio { animation: none !important; }
   .cinta-trazo, .cinta-hilo { animation: none !important; stroke-dashoffset: 0; }
 }
+
+/* Aviso de privacidad debajo del botón de los formularios (T-8). */
+.form-aviso { margin: 0.9rem 0 0; font-size: 0.85rem; line-height: 1.5; opacity: 0.75; }
+.form-aviso a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

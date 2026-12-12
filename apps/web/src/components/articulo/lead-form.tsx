@@ -98,7 +98,7 @@ export function LeadForm({ tipo, origen, whatsappMessage }: Props) {
               <button type="button" className="underlined-link" onClick={() => { setStatus('idle'); setForm(initial); }}>Hacer otra consulta <ArrowUpRight size={18} /></button>
             </div>
           ) : (
-            <form onSubmit={submit} noValidate>
+            <form method="post" action="/consulta" onSubmit={submit} noValidate>
               <div className="form-row">{input('nombre', 'Nombre', 'text', 'given-name')}{input('apellido', 'Apellido', 'text', 'family-name')}</div>
               <div className="form-row">{input('telefono', 'Número de teléfono', 'tel', 'tel')}{input('email', 'Email', 'email', 'email')}</div>
               <div className="form-row">{select('busqueda', '¿Qué estás buscando?')}{select('destinatario', '¿Para quién es la cobertura?')}</div>
@@ -110,6 +110,7 @@ export function LeadForm({ tipo, origen, whatsappMessage }: Props) {
               </div>
               {status === 'error' && <p className="field-error" role="alert">No pudimos enviar tu consulta. Intentá nuevamente o escribinos por WhatsApp.</p>}
               <button className="button button-dark form-submit" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Enviando…' : CTA.form.submit} <ArrowUpRight size={18} /></button>
+              <p className="form-aviso">Usamos tus datos solo para responder tu consulta. <a href="/privacidad">Política de privacidad</a>.</p>
             </form>
           )}
           <div className="form-other"><span>{CTA.form.other}</span><WhatsAppAction className="underlined-link" message={whatsappMessage} /></div>

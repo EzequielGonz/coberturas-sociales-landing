@@ -16,7 +16,10 @@ export default [
 	route('guias/cotizador-de-aportes', 'routes/seo-cotizador.tsx'),
 	route('guias/:slug', 'routes/seo-guias-slug.tsx'),
 
+	route('privacidad', 'routes/privacidad.tsx'),
+	route('consulta', 'routes/consulta.tsx'),
 	route('sitemap.xml', 'routes/sitemap.xml.ts'),
+	route('llms.txt', 'routes/llms.txt.ts'),
 	route('robots.txt', 'routes/robots.txt.ts'),
 	route('indexnow.txt', 'routes/indexnow.txt.ts'),
 	route('api/health', 'routes/api.health.ts'),

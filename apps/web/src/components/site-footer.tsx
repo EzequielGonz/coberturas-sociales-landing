@@ -10,7 +10,7 @@ export function SiteFooter() {
         <div className="footer-brand">
           <a href="/#inicio" className="brand footer-logo"><img src={LOGO_URL} alt="" width="240" height="222" loading="lazy" /><span>Compara <strong>Tu Obra Social</strong></span></a>
           <p>Prepagas y obras sociales comparadas con un asesor, en CABA y el AMBA.</p>
-          <WhatsAppAction className="footer-cta" label="Escribinos por WhatsApp" />
+          <WhatsAppAction className="footer-cta" label="Escribinos por WhatsApp" ubicacion="pie" />
         </div>
         <nav className="footer-links" aria-label="Coberturas">
           <h3>Coberturas</h3>
@@ -35,6 +35,7 @@ export function SiteFooter() {
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} {FIRM_NAME}</span>
+        <Link to="/privacidad">Política de privacidad</Link>
         <a href="#inicio" className="footer-top">Volver arriba ↑</a>
       </div>
     </footer>

@@ -7,13 +7,17 @@ import {
   armarReferencia,
   capturar,
   codigoRed,
+  agregarLlegada,
+  datosParaFormulario,
   enlaceConReferencia,
   leerEtiquetas,
+  mensajeWeb,
+  redDeLlegada,
   leerGuardada,
   leerReferencia,
   redDelReferer,
 } from '../src/lib/atribucion';
-import { configAnalitica } from '../src/lib/analitica';
+import { configAnalitica, esHostDeProduccion, scriptGa } from '../src/lib/analitica';
 import { fechaMasReciente } from '../src/lib/fechas';
 
 // Datos ficticios: ningún nombre ni teléfono real.
@@ -135,4 +139,58 @@ test('sitemap: lastmod es la fecha más reciente válida', () => {
   assert.equal(fechaMasReciente('2026-11-21', '2026-11-20'), '2026-11-21');
   assert.equal(fechaMasReciente('', 'no-es-fecha', '2026-10-01'), '2026-10-01');
   assert.equal(fechaMasReciente(undefined), undefined);
+});
+
+test('mensaje de WhatsApp: siempre trae «los vi en la web» y la marca de la web', () => {
+  const marca = 'desde la web de Marca Ficticia';
+  assert.equal(mensajeWeb('Hola, los vi en la web y quiero consultar.', marca), 'Hola, los vi en la web y quiero consultar. (desde la web de Marca Ficticia)');
+  assert.equal(mensajeWeb('Hola, quiero consultar.', marca), 'Hola, quiero consultar. Los vi en la web. (desde la web de Marca Ficticia)');
+  // No se duplica (sin importar tildes ni mayúsculas).
+  const ya = 'Hola, LOS VI EN LA WEB (Desde la web de Marca Ficticia)';
+  assert.equal(mensajeWeb(ya, marca), ya);
+  assert.equal(mensajeWeb('', ''), 'Hola, quiero hacer una consulta. Los vi en la web.');
+});
+
+test('mensaje de WhatsApp: «llegué desde» solo para las redes que el CRM entiende', () => {
+  assert.equal(redDeLlegada({ utm_source: 'ig' }), 'Instagram');
+  assert.equal(redDeLlegada({ referer_red: 'google' }), 'Google');
+  assert.equal(redDeLlegada({ fbclid: 'IwAR_ficticio' }), null);
+  assert.equal(redDeLlegada(null), null);
+  assert.equal(agregarLlegada('Hola.', 'Instagram'), 'Hola. (llegué desde Instagram)');
+  assert.equal(agregarLlegada('Hola. (llegué desde Facebook)', 'Instagram'), 'Hola. (llegué desde Facebook)');
+  assert.equal(agregarLlegada('Hola.', null), 'Hola.');
+});
+
+test('enlace de WhatsApp completo: frase, marca, llegada y referencia, y el CRM lo reconoce', () => {
+  const href = `https://wa.me/5491100000000?text=${encodeURIComponent('Hola, quiero consultar.')}`;
+  const texto = new URL(enlaceConReferencia(href, 'IG-ART-0112', { llegada: 'Instagram', marcaWeb: 'desde la web de Marca Ficticia' })).searchParams.get('text') ?? '';
+  assert.equal(texto, 'Hola, quiero consultar. Los vi en la web. (desde la web de Marca Ficticia) (llegué desde Instagram) (ref: IG-ART-0112)');
+  // Lo mismo que busca el CRM (normalizarTexto + includes y la expresión de «llegué desde»).
+  const normal = texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  assert.ok(normal.includes('los vi en la web'));
+  assert.ok(normal.includes('desde la web de marca ficticia'));
+  assert.equal(/llegue desde (instagram|facebook|google|tiktok)/.exec(normal)?.[1], 'instagram');
+  assert.deepEqual(leerReferencia(texto), { red: 'IG', campana: 'ART', pieza: '0112' });
+  // Un segundo clic no repite nada.
+  const otra = new URL(enlaceConReferencia(enlaceConReferencia(href, 'WEB', { marcaWeb: 'desde la web de Marca Ficticia' }), 'WEB', { marcaWeb: 'desde la web de Marca Ficticia' })).searchParams.get('text');
+  assert.equal(otra, 'Hola, quiero consultar. Los vi en la web. (desde la web de Marca Ficticia) (ref: WEB)');
+});
+
+test('formulario: sin navegador no hay atribución y la llegada queda vacía', () => {
+  assert.equal(datosParaFormulario().llegada, '');
+});
+
+test('analítica: VITE_GA4_ID también sirve y nada se carga fuera de producción', () => {
+  assert.equal(configAnalitica({ VITE_GA4_ID: 'G-ABC1234' }).gaId, 'G-ABC1234');
+  const preview = configAnalitica({ VITE_GA4_ID: 'G-ABC1234', NEXT_PUBLIC_META_PIXEL_ID: '123456789012', NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: 'abcDEF123_-xyz' }, false);
+  assert.equal(preview.gaId, null);
+  assert.equal(preview.metaPixelId, null);
+  assert.equal(preview.googleVerification, 'abcDEF123_-xyz');
+  assert.ok(esHostDeProduccion('www.ejemplo.com', 'https://www.ejemplo.com'));
+  assert.ok(esHostDeProduccion('ejemplo.com', 'https://www.ejemplo.com'));
+  assert.ok(!esHostDeProduccion('proyecto-abc123.vercel.app', 'https://www.ejemplo.com'));
+  assert.ok(!esHostDeProduccion('localhost:3000', 'https://www.ejemplo.com'));
+  assert.ok(!esHostDeProduccion('www.ejemplo.com', ''));
+  // GA4 diferido: el script de Google se pide después de la carga, no en el HTML.
+  assert.ok(scriptGa('G-ABC1234').includes("addEventListener('load'"));
 });

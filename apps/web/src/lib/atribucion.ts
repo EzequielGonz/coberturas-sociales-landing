@@ -149,11 +149,53 @@ export function esEnlaceWhatsapp(href: string): boolean {
   }
 }
 
-/** Devuelve el enlace de WhatsApp con la referencia sumada al texto prellenado. */
-export function enlaceConReferencia(href: string, ref: string): string {
+/* ---------------------------- Mensaje de WhatsApp --------------------------- */
+
+/**
+ * Frase que el CRM reconoce como «la consulta vino de la web»: es
+ * `identificadorOrigen('landing')` en LEGAL-CRM src/lib/redes/ctas.ts y se
+ * busca dentro del primer mensaje (sin tildes ni mayúsculas).
+ */
+export const FRASE_WEB = 'los vi en la web';
+
+/** Red de llegada que el CRM lee en «(llegué desde …)» (src/lib/fuente.ts del CRM). */
+const LLEGADA_POR_CODIGO: Record<string, string> = { IG: 'Instagram', FB: 'Facebook', GO: 'Google', TT: 'TikTok' };
+
+function normalizarTexto(s: string): string {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Mensaje prellenado atribuible (lo arma el servidor en cada enlace): siempre
+ * trae «los vi en la web» y la marca de la web entre paréntesis, por ejemplo
+ * «(desde la web de Estudio Jurídico Vita)». No duplica lo que ya está.
+ */
+export function mensajeWeb(mensaje: string, marcaWeb = ''): string {
+  let base = mensaje.trim() || 'Hola, quiero hacer una consulta.';
+  if (!normalizarTexto(base).includes(FRASE_WEB)) base = `${base} Los vi en la web.`;
+  if (marcaWeb && !normalizarTexto(base).includes(normalizarTexto(marcaWeb))) base = `${base} (${marcaWeb})`;
+  return base;
+}
+
+/** «Instagram», «Facebook», «Google» o «TikTok» si la visita vino de ahí; si no, null. */
+export function redDeLlegada(a: Atribucion | null): string | null {
+  return LLEGADA_POR_CODIGO[codigoRed(a)] ?? null;
+}
+
+/** Suma « (llegué desde Instagram)» una sola vez. */
+export function agregarLlegada(mensaje: string, red: string | null): string {
+  if (!red || /llegu[eé] desde/i.test(mensaje)) return mensaje;
+  return `${mensaje.trim()} (llegué desde ${red})`;
+}
+
+/** Devuelve el enlace de WhatsApp con la frase de la web, la llegada y la referencia. */
+export function enlaceConReferencia(href: string, ref: string, opciones: { llegada?: string | null; marcaWeb?: string } = {}): string {
   if (!esEnlaceWhatsapp(href)) return href;
   const u = new URL(href);
-  u.searchParams.set('text', agregarReferencia(u.searchParams.get('text') ?? '', ref));
+  let texto = u.searchParams.get('text') ?? '';
+  if (opciones.marcaWeb !== undefined) texto = mensajeWeb(texto, opciones.marcaWeb);
+  texto = agregarReferencia(agregarLlegada(texto, opciones.llegada ?? null), ref);
+  u.searchParams.set('text', texto);
   // URLSearchParams escribe los espacios como «+»; WhatsApp los entiende, pero se dejan como %20.
   return u.toString().replace(/\+/g, '%20');
 }
@@ -236,6 +278,6 @@ export function capturarEnNavegador(): Atribucion | null {
 /** Campos que se suman al envío del formulario (sin datos personales). */
 export function datosParaFormulario(): { atribucion: Atribucion & { ref: string }; llegada: string } {
   const a = atribucionActual() ?? {};
-  const red = (a.utm_source ?? a.referer_red ?? (a.fbclid ? 'meta' : '')).toLowerCase();
-  return { atribucion: { ...a, ref: armarReferencia(a) }, llegada: red };
+  // El CRM solo entiende instagram, facebook, google y tiktok en «llegada» (redDeLlegada del CRM).
+  return { atribucion: { ...a, ref: armarReferencia(a) }, llegada: (redDeLlegada(a) ?? '').toLowerCase() };
 }

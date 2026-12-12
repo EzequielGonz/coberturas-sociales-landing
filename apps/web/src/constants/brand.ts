@@ -1,3 +1,5 @@
+import { mensajeWeb } from '@/lib/atribucion';
+
 /* ============================================================================
  * DATOS DEL NEGOCIO — ÚNICO LUGAR PARA COMPLETAR
  * Home, artículos, header, footer, botones y datos para Google leen de acá.
@@ -22,7 +24,12 @@ export const PHONE_E164 = '+5491172900587';
 
 /** WhatsApp: solo números, con 549. Ej: '5491140000000'. Mientras esté vacío, los botones llevan al formulario. */
 export const WHATSAPP_NUMBER = '5491172900587';
-export const WHATSAPP_DEFAULT_MESSAGE = 'Hola, quiero asesoramiento para elegir una cobertura médica.';
+export const WHATSAPP_DEFAULT_MESSAGE = 'Hola, los vi en la web y quiero asesoramiento para elegir una cobertura médica.';
+/**
+ * Frase fija con la que el CRM reconoce que el mensaje viene de esta web (T-7).
+ * Tiene que coincidir con el identificador cargado para el rubro en el panel.
+ */
+export const MARCA_WEB = 'desde la web de Compara Tu Obra Social';
 
 export const EMAIL = 'comparatuobrasocial@hotmail.com';
 export const INSTAGRAM_URL = 'https://www.instagram.com/comparatuobrasocial/';
@@ -43,7 +50,8 @@ export const INDEXNOW_KEY = 'ef7f42934dfc998c957427d80fe1036c';
 /* ======================= Derivados — no hace falta editar ======================= */
 
 export function whatsappUrl(message: string = WHATSAPP_DEFAULT_MESSAGE): string {
-  return WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}` : '';
+  // Todo mensaje lleva «los vi en la web» y la marca de la web, para que el CRM lo atribuya.
+  return WHATSAPP_NUMBER ? `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensajeWeb(message, MARCA_WEB))}` : '';
 }
 
 export const PHONE_URL = PHONE_E164 ? `tel:${PHONE_E164}` : PHONE ? `tel:${PHONE.replace(/[^\d+]/g, '')}` : '';

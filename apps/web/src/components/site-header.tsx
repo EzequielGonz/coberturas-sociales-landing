@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { MessageCircle } from 'lucide-react';
 import { FIRM_NAME, LOGO_URL, PHONE, PHONE_URL, whatsappUrl } from '@/constants/brand';
-import { track } from '@/lib/track';
 
 // "Prepagas" y "Obras sociales" llevan a las secciones SEO. Las anclas llevan "/"
 // para funcionar desde cualquier página; "Contacto" queda relativa porque los
@@ -54,7 +53,7 @@ export function SiteHeader() {
   const enlace = (item: Enlace, movil = false) => item.ruta
     ? <Link key={item.href} to={item.href} prefetch="intent" onClick={movil ? cerrar : undefined}>{item.texto}</Link>
     : <a key={item.href} href={item.href} onClick={movil ? cerrar : undefined}>{item.texto}</a>;
-  const wa = whatsappUrl('Hola, vi la web y quiero comparar coberturas.');
+  const wa = whatsappUrl('Hola, los vi en la web y quiero comparar coberturas.');
 
   return (
     <>
@@ -65,7 +64,7 @@ export function SiteHeader() {
             <span>Compara<strong>Tu Obra Social</strong></span>
           </a>
           <nav className="cabecera-nav" aria-label="Navegación principal">{enlaces.map(item => enlace(item))}</nav>
-          <a className="cabecera-wa" href={wa} target="_blank" rel="noopener noreferrer" onClick={() => track('click_whatsapp', { origen: 'cabecera' })}>
+          <a className="cabecera-wa" href={wa} target="_blank" rel="noopener noreferrer" data-ubicacion="cabecera">
             <MessageCircle size={17} strokeWidth={1.9} aria-hidden="true" /> <span>WhatsApp</span>
           </a>
           <button ref={boton} className={`cabecera-menu${abierto ? ' is-abierto' : ''}`} type="button" aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={abierto} aria-controls="menu-movil" onClick={() => setAbierto(!abierto)}>

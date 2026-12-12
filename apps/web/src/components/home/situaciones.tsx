@@ -1,6 +1,5 @@
 import { MessageCircle } from 'lucide-react';
 import { whatsappUrl } from '@/constants/brand';
-import { track } from '@/lib/track';
 
 // Las mismas situaciones que las piezas de redes (COMPARAR, 65, MONO, FAMILIA, PLAN),
 // con el texto ya publicado. Información general: cada caso se analiza en particular.
@@ -25,7 +24,7 @@ export function Situaciones() {
             <li key={s.pregunta}>
               <h3>{s.pregunta}</h3>
               <p>{s.respuesta}</p>
-              <a href={whatsappUrl(s.mensaje)} target="_blank" rel="noopener noreferrer" onClick={() => track('click_whatsapp', { origen: `situacion:${s.pregunta}` })}>
+              <a href={whatsappUrl(s.mensaje)} target="_blank" rel="noopener noreferrer" data-ubicacion="situaciones">
                 <MessageCircle size={16} strokeWidth={1.9} aria-hidden="true" /> Consultar
               </a>
             </li>

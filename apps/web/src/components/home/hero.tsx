@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { whatsappUrl } from '@/constants/brand';
-import { track } from '@/lib/track';
 import { MessageCircle, RotateCcw } from 'lucide-react';
 
 /*
@@ -173,7 +172,7 @@ export function Hero() {
                 </div>
                 <div className="perfil-pie">
                   {paso > 0 && <button type="button" className="perfil-atras" onClick={() => setPaso(paso - 1)}>Volver</button>}
-                  <a className="perfil-directo" href={whatsappUrl('Hola, quiero comparar coberturas médicas.')} target="_blank" rel="noopener noreferrer" onClick={() => track('click_whatsapp', { origen: 'portada:directo' })}>Prefiero escribir sin responder</a>
+                  <a className="perfil-directo" href={whatsappUrl('Hola, los vi en la web y quiero comparar coberturas médicas.')} target="_blank" rel="noopener noreferrer" data-ubicacion="portada" data-tipo="directo">Prefiero escribir sin responder</a>
                 </div>
               </div>
             ) : (
@@ -183,7 +182,7 @@ export function Hero() {
                   {revisaremos(respuestas).map(item => <li key={item}>{item}</li>)}
                 </ul>
                 <div className="perfil-acciones">
-                  <a className="boton boton-pino" href={whatsappUrl(mensaje(respuestas))} target="_blank" rel="noopener noreferrer" onClick={() => track('click_whatsapp', { origen: 'portada:perfil', ...respuestas } as Record<string, string>)}>
+                  <a className="boton boton-pino" href={whatsappUrl(mensaje(respuestas))} target="_blank" rel="noopener noreferrer" data-ubicacion="portada" data-tipo="perfil">
                     <MessageCircle size={18} strokeWidth={1.9} aria-hidden="true" /> Enviar mi perfil por WhatsApp
                   </a>
                   <button type="button" className="perfil-atras" onClick={reiniciar}><RotateCcw size={15} aria-hidden="true" /> Empezar de nuevo</button>
